@@ -1,0 +1,39 @@
+# Vanilya: plugins/coreprotect-clickhouse/config.yml (only the keys we change; the plugin adds the rest).
+# Secrets are placeholders. Tables are pre-created on the ClickHouse server by
+# server/clickhouse/initdb/10-coreprotect.sql in the vanilya-towny repo (weekly partitions, 60 day TTL),
+# so clickhouse-partitioning below only matters if that script was not run.
+
+use-mysql: true
+mysql-host: 80.91.71.7
+mysql-port: 8123            # ClickHouse HTTP interface. 8443 when enable-ssl is true.
+mysql-database: coreprotect
+mysql-username: cp_writer
+mysql-password: __SECRET_clickhouse-cp-writer__
+enable-ssl: false           # Vanilya patch: true switches the JDBC URL to jdbc:clickhouse:https://
+table-prefix: co_
+maximum-pool-size: 4
+clickhouse-partitioning: toMonday(toDateTime(time))
+clickhouse-select-use-final: true
+clickhouse-disable-hopper-carpet-logging: true
+database-lock: false
+check-updates: false
+error-reporting: false
+auto-purge: false           # retention is the ClickHouse TTL (60 days), not the plugin purge
+
+# Low-volume, high-value logging. Natural world noise is off.
+water-flow: false
+lava-flow: false
+liquid-tracking: false
+leaf-decay: false
+tree-growth: false
+mushroom-growth: false
+vine-growth: false
+sculk-spread: false
+player-interactions: false  # door/button/lever clicks; the largest table on SMPs. Turn on if staff need it.
+hopper-transactions: true
+item-transactions: true
+item-drops: true
+item-pickups: true
+player-messages: true
+player-commands: true
+player-sessions: true
