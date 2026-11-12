@@ -261,7 +261,8 @@ public class EntityUtils extends Queue {
 
                 final AttributeSupplier supplier = DefaultAttributes.getSupplier((net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity>) livingEntity.getType());
 
-                if (attribute.getDoubleOr("base", Double.MIN_VALUE) == supplier.getBaseValue(attributeHolder)) {
+                // a plugin can give an entity an attribute its type has no default for (getBaseValue throws then)
+                if (supplier.hasAttribute(attributeHolder) && attribute.getDoubleOr("base", Double.MIN_VALUE) == supplier.getBaseValue(attributeHolder)) {
                     attributesToRemove.add(attribute);
                 }
             }
