@@ -261,21 +261,10 @@ public class ConfigHandler extends Queue {
             config.setPassword(ConfigHandler.password);
             config.setMaximumPoolSize(ConfigHandler.maximumPoolSize);
             config.setMaxLifetime(60000);
-            config.addDataSourceProperty("characterEncoding", "UTF-8");
-            config.addDataSourceProperty("connectionTimeout", "10000");
-            /* https://github.com/brettwooldridge/HikariCP/wiki/MySQL-Configuration */
-            /* https://cdn.oreillystatic.com/en/assets/1/event/21/Connector_J%20Performance%20Gems%20Presentation.pdf */
-            config.addDataSourceProperty("cachePrepStmts", "true");
-            config.addDataSourceProperty("prepStmtCacheSize", "250");
-            config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
-            config.addDataSourceProperty("useServerPrepStmts", "true");
-            config.addDataSourceProperty("useLocalSessionState", "true");
-            config.addDataSourceProperty("rewriteBatchedStatements", "true");
-            config.addDataSourceProperty("cacheServerConfiguration", "true");
-            config.addDataSourceProperty("maintainTimeStats", "false");
-            /* Disable SSL to suppress the unverified server identity warning */
-            config.addDataSourceProperty("allowPublicKeyRetrieval", "true");
-            config.addDataSourceProperty("useSSL", String.valueOf(Config.getGlobal().ENABLE_SSL));
+            config.setKeepaliveTime(0); // keepalive >= maxLifetime makes Hikari log a warning at every start
+            config.setConnectionTimeout(10000);
+            // clickhouse-jdbc 0.11 rejects unknown properties, so the MySQL connector options are gone.
+            config.addDataSourceProperty("ssl", String.valueOf(Config.getGlobal().ENABLE_SSL));
 
             ConfigHandler.hikariDataSource = new HikariDataSource(config);
         }
